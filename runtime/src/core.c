@@ -55,6 +55,17 @@ void w64_backtrace(CPU *c)
             (unsigned long long)c->rip, (unsigned long long)c->rsp, (unsigned long long)c->rax,
             (unsigned long long)c->rcx, (unsigned long long)c->rdx, (unsigned long long)c->r8,
             (unsigned long long)c->r9);
+    w64_log("  rbx %#llx rbp %#llx rsi %#llx rdi %#llx r10 %#llx r11 %#llx r12 %#llx r13 %#llx r14 %#llx r15 %#llx",
+            (unsigned long long)c->rbx, (unsigned long long)c->rbp, (unsigned long long)c->rsi,
+            (unsigned long long)c->rdi, (unsigned long long)c->r10, (unsigned long long)c->r11,
+            (unsigned long long)c->r12, (unsigned long long)c->r13, (unsigned long long)c->r14,
+            (unsigned long long)c->r15);
+    if (w64_module_by_va(c->rip)) {
+        const uint8_t *ib = (const uint8_t *)(uintptr_t)c->rip;
+        w64_log("  code@rip: %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x",
+                ib[0], ib[1], ib[2], ib[3], ib[4], ib[5], ib[6], ib[7],
+                ib[8], ib[9], ib[10], ib[11], ib[12], ib[13], ib[14], ib[15]);
+    }
     uint64_t base = w64_teb ? rd64((uint64_t)(uintptr_t)w64_teb + TEB_STACK_BASE) : 0;
     int n = 0;
     for (uint64_t p = c->rsp; p + 8 <= base && n < 24 && p < c->rsp + 0x8000; p += 8) {
